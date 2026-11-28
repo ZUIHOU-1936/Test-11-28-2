@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 0 16px;
+      background-color: #1e293b;
+      color: #f8fafc;
+    }
+    .card {
+      background: #0f172a;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h2 { margin-top: 0; font-size: 1.3rem; color: #38bdf8; }
+    .section {
+      margin-bottom: 18px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    label.section-title {
+      display: block;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .section-header label.section-title {
+      margin-bottom: 0;
+    }
+    /* 3つのキー入力枠 */
+    .key-grid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .key-box {
+      flex: 1;
+      text-align: center;
+    }
+    .key-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .key-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 8px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      text-align: center;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      font-family: monospace;
+    }
+    .key-box input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .hyphen {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #64748b;
+      padding-top: 18px;
+    }
+    /* テキスト入力・出力枠 */
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      font-size: 1rem;
+      height: 110px;
+      resize: vertical;
+      font-family: monospace;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    textarea[readonly] {
+      background: #162032;
+      color: #38bdf8;
+    }
+    /* ボタン類 */
+    button {
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-random {
+      background: #6366f1;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+    }
+    .btn-random:hover { background: #4f46e5; }
+    .btn-run {
+      width: 100%;
+      padding: 13px;
+      background: #0284c7;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    .btn-run:hover { background: #0369a1; }
+    .btn-copy {
+      width: 100%;
+      padding: 10px;
+      background: #475569;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .btn-copy:hover { background: #334155; }
+    .status {
+      font-size: 0.85rem;
+      color: #fbbf24;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+    .char-info {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>⚙️ エニグマ暗号機</h2>
+
+    <!-- 1. 3つのキー入力枠 -->
+    <div class="section">
+      <div class="section-header">
+        <label class="section-title">🔑 3つのキー（数字を入力）</label>
+        <button class="btn-random" onclick="randomizeKeys()">🎲 ランダム設定</button>
+      </div>
+      <div class="key-grid">
+        <div class="key-box">
+          <span>キー 1</span>
+          <input type="number" id="key1" value="12" min="0" max="999">
+        </div>
+        <div class="hyphen">-</div>
+        <div class="key-box">
+          <span>キー 2</span>
+          <input type="number" id="key2" value="34" min="0" max="999">
+        </div>
+        <div class="hyphen">-</div>
+        <div class="key-box">
+          <span>キー 3</span>
+          <input type="number" id="key3" value="56" min="0" max="999">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 暗号化する文の入力枠 -->
+    <div class="section">
+      <label class="section-title" for="inputText">📝 暗号化する文（または暗号文）</label>
+      <textarea id="inputText" placeholder="ここに文章を入力してください（英小文字は大文字、ひらがなはカタカナに変換されます）"></textarea>
+      <button class="btn-run" onclick="runEnigma()">🔄 暗号化 / 復号を実行する</button>
+      <div id="statusMsg" class="status"></div>
+    </div>
+
+    <!-- 3. 暗号化した文の出力枠 -->
+    <div class="section" style="margin-bottom: 0;">
+      <label class="section-title" for="outputText">🔒 暗号化された文（結果）</label>
+      <textarea id="outputText" readonly placeholder="ここに変換結果が表示されます"></textarea>
+      <button class="btn-copy" onclick="copyResult()">📋 結果をコピー</button>
+    </div>
+
+    <div class="char-info">
+      排出文字（132種）：大文字アルファベット（A〜Z）、カタカナ、数字（0〜9）、基礎
