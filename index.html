@@ -3,23 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ENIGMA-JP // Multi-Byte Rotor Cipher</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>ENIGMA-JP // 3連ローター暗号機</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-base: #050811;
-      --card-bg: rgba(13, 19, 35, 0.82);
-      --panel-bg: rgba(22, 32, 56, 0.55);
-      --panel-inner: rgba(7, 11, 22, 0.75);
-      --accent-cyan: #00f5d4;
-      --accent-blue: #38bdf8;
-      --accent-purple: #818cf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(0, 245, 212, 0.35);
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -29,159 +15,533 @@
     body {
       min-height: 100vh;
       font-family: 'Noto Sans JP', sans-serif;
-      background-color: var(--bg-base);
+      background-color: #060a14;
       background-image: 
-        radial-gradient(circle at 12% 18%, rgba(0, 245, 212, 0.11) 0%, transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(129, 140, 248, 0.05) 0%, transparent 60%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: var(--text-main);
+        linear-gradient(rgba(0, 245, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #f1f5f9;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 28px 16px;
+      padding: 20px 16px;
     }
 
     .container {
       width: 100%;
-      max-width: 660px;
-      background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-subtle);
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 24px;
-      padding: 32px;
-      box-shadow: 
-        0 25px 60px -12px rgba(0, 0, 0, 0.75),
-        0 0 40px rgba(0, 245, 212, 0.07);
-      position: relative;
-      overflow: hidden;
+      max-width: 640px;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-top: 3px solid #00f5d4;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
     }
 
-    /* 上部のアクセントライン */
-    .container::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 15%;
-      right: 15%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-blue), transparent);
-      opacity: 0.8;
-    }
-
-    /* ヘッダー */
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 26px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-subtle);
+      align-items: center;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
     }
 
     .title-group h1 {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      background: linear-gradient(100deg, #ffffff 10%, var(--accent-cyan) 55%, var(--accent-blue) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-size: 1.4rem;
+      color: #00f5d4;
+      letter-spacing: 1px;
     }
 
     .title-group p {
-      margin-top: 5px;
+      margin-top: 4px;
       font-size: 0.8rem;
-      color: var(--text-muted);
-      letter-spacing: 0.3px;
+      color: #94a3b8;
     }
 
-    .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(0, 245, 212, 0.08);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(0, 245, 212, 0.28);
-      box-shadow: 0 0 15px rgba(0, 245, 212, 0.1);
+      background-color: rgba(0, 245, 212, 0.12);
+      color: #00f5d4;
+      border: 1px solid rgba(0, 245, 212, 0.4);
     }
 
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 8px var(--accent-cyan);
-      animation: pulse 2s infinite;
+    .panel {
+      background-color: #162033;
+      border: 1px solid #26354d;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    /* ローターセクション */
-    .rotor-section {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 22px;
-    }
-
-    .section-top {
+    .panel-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+      margin-bottom: 14px;
       gap: 8px;
     }
 
-    .section-label {
+    .label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
     }
 
-    .section-label::before {
-      content: "";
-      display: inline-block;
-      width: 3px;
-      height: 11px;
-      background: var(--accent-cyan);
-      border-radius: 2px;
-    }
-
-    .btn-group-mini {
+    .btn-row {
       display: flex;
       gap: 8px;
     }
 
     .mini-btn {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: #00f5d4;
+      color: #00f5d4;
+    }
+
+    .rotors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .rotor-box {
+      background-color: #090e1a;
+      border: 1px solid #26354d;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .rotor-title {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.68rem;
-      font-weight: 600;
-      padding: 5px 11px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .rotor-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 32px;
+      height: 36px;
       border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover {
+      background-color: #00f5d4;
+      color: #060a14;
+      border-color: #00f5d4;
+    }
+
+    .rotor-char {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #00f5d4;
+      min-width: 30px;
+    }
+
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: flex;
+      background-color: #090e1a;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #00f5d4;
+      color: #060a14;
+    }
+
+    .io-box {
+      margin-bottom: 14px;
+    }
+
+    .io-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 110px;
+      background-color: #090e1a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #00f5d4;
+    }
+
+    textarea[readonly] {
+      color: #00f5d4;
+      border-color: #1e3a4c;
+    }
+
+    .swap-area {
+      text-align: center;
+      margin: 8px 0 14px;
+    }
+
+    .swap-btn {
+      background-color: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .swap-btn:hover {
+      background-color: #38bdf8;
+      color: #060a14;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="title-group">
+      <h1>ENIGMA // JP-X3</h1>
+      <p>日本語・全Unicode対応 3連ローター暗号シミュレーター</p>
+    </div>
+    <span class="badge">READY</span>
+  </div>
+
+  <!-- 3連ローターキー設定 -->
+  <div class="panel">
+    <div class="panel-top">
+      <span class="label">ROTOR KEY (初期鍵)</span>
+      <div class="btn-row">
+        <button class="mini-btn" onclick="randomizeRotors()">RANDOM</button>
+        <button class="mini-btn" onclick="resetRotors()">RESET</button>
+      </div>
+    </div>
+
+    <div class="rotors-grid">
+      <div class="rotor-box">
+        <div class="rotor-title">ROTOR I</div>
+        <div class="rotor-controls">
+          <button class="step-btn" onclick="stepRotor(0, -1)">-</button>
+          <span class="rotor-char" id="rotor-0">A</span>
+          <button class="step-btn" onclick="stepRotor(0, 1)">+</button>
+        </div>
+      </div>
+
+      <div class="rotor-box">
+        <div class="rotor-title">ROTOR II</div>
+        <div class="rotor-controls">
+          <button class="step-btn" onclick="stepRotor(1, -1)">-</button>
+          <span class="rotor-char" id="rotor-1">A</span>
+          <button class="step-btn" onclick="stepRotor(1, 1)">+</button>
+        </div>
+      </div>
+
+      <div class="rotor-box">
+        <div class="rotor-title">ROTOR III</div>
+        <div class="rotor-controls">
+          <button class="step-btn" onclick="stepRotor(2, -1)">-</button>
+          <span class="rotor-char" id="rotor-2">A</span>
+          <button class="step-btn" onclick="stepRotor(2, 1)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モード切り替え -->
+  <div class="mode-bar">
+    <div class="tab-group">
+      <button class="tab-btn active" id="dir-encrypt" onclick="setDirection('encrypt')">暗号化 (ENCODE)</button>
+      <button class="tab-btn" id="dir-decrypt" onclick="setDirection('decrypt')">復号 (DECODE)</button>
+    </div>
+
+    <div class="tab-group">
+      <button class="tab-btn active" id="fmt-base64" onclick="setFormat('base64')">安全コード</button>
+      <button class="tab-btn" id="fmt-direct" onclick="setFormat('direct')">文字直接変換</button>
+    </div>
+  </div>
+
+  <!-- 入力欄 -->
+  <div class="io-box">
+    <div class="io-top">
+      <span class="label" id="inputLabel">INPUT (平文・日本語OK)</span>
+      <button class="mini-btn" onclick="clearAll()">CLEAR</button>
+    </div>
+    <textarea id="inputText" placeholder="ここに日本語やメッセージを入力してください..." oninput="processText()"></textarea>
+  </div>
+
+  <!-- 反転ボタン -->
+  <div class="swap-area">
+    <button class="swap-btn" onclick="swapAndToggle()">⇅ 結果を上へ移して暗号化/復号を切替</button>
+  </div>
+
+  <!-- 出力欄 -->
+  <div class="io-box">
+    <div class="io-top">
+      <span class="label" id="outputLabel">OUTPUT (暗号文)</span>
+      <button class="mini-btn" id="copyBtn" onclick="copyOutput()">COPY</button>
+    </div>
+    <textarea id="outputText" readonly placeholder="ここに変換結果が表示されます"></textarea>
+  </div>
+
+  <p class="note">
+    ※ 同じローター鍵（3文字）を設定したときのみ元の日本語に復号できます。<br>
+    ※ LINEやSNSで送る場合は「安全コード」モードが文字化けせずおすすめです。
+  </p>
+</div>
+
+<script>
+  const DIAL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const DIAL_LEN = DIAL.length;
+
+  const ROTOR_PRIMES = [
+    { mult: 17, add: 131, notch: 7 },
+    { mult: 31, add: 257, notch: 19 },
+    { mult: 43, add: 389, notch: 29 }
+  ];
+
+  let rotorPos = [0, 0, 0];
+  let direction = "encrypt";
+  let format = "base64";
+
+  function updateRotorUI() {
+    for (let i = 0; i < 3; i++) {
+      document.getElementById("rotor-" + i).textContent = DIAL[rotorPos[i]];
+    }
+  }
+
+  function stepRotor(index, delta) {
+    rotorPos[index] = (rotorPos[index] + delta + DIAL_LEN) % DIAL_LEN;
+    updateRotorUI();
+    processText();
+  }
+
+  function resetRotors() {
+    rotorPos = [0, 0, 0];
+    updateRotorUI();
+    processText();
+  }
+
+  function randomizeRotors() {
+    for (let i = 0; i < 3; i++) {
+      rotorPos[i] = Math.floor(Math.random() * DIAL_LEN);
+    }
+    updateRotorUI();
+    processText();
+  }
+
+  function setDirection(dir) {
+    direction = dir;
+    document.getElementById("dir-encrypt").classList.toggle("active", dir === "encrypt");
+    document.getElementById("dir-decrypt").classList.toggle("active", dir === "decrypt");
+    document.getElementById("inputLabel").textContent = dir === "encrypt" ? "INPUT (平文・日本語OK)" : "INPUT (暗号文)";
+    document.getElementById("outputLabel").textContent = dir === "encrypt" ? "OUTPUT (暗号文)" : "OUTPUT (復元された文章)";
+    processText();
+  }
+
+  function setFormat(fmt) {
+    format = fmt;
+    document.getElementById("fmt-base64").classList.toggle("active", fmt === "base64");
+    document.getElementById("fmt-direct").classList.toggle("active", fmt === "direct");
+    processText();
+  }
+
+  function clearAll() {
+    document.getElementById("inputText").value = "";
+    document.getElementById("outputText").value = "";
+  }
+
+  function swapAndToggle() {
+    const outVal = document.getElementById("outputText").value;
+    if (!outVal) return;
+    document.getElementById("inputText").value = outVal;
+    setDirection(direction === "encrypt" ? "decrypt" : "encrypt");
+  }
+
+  function copyOutput() {
+    const out = document.getElementById("outputText");
+    if (!out.value) return;
+    navigator.clipboard.writeText(out.value);
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "COPIED!";
+    setTimeout(() => { btn.textContent = "COPY"; }, 1500);
+  }
+
+  function getRotorKeystreamByte(rState, stepIndex) {
+    const midAtNotch = rState[1] === ROTOR_PRIMES[1].notch;
+    const rightAtNotch = rState[2] === ROTOR_PRIMES[2].notch;
+
+    if (midAtNotch) {
+      rState[0] = (rState[0] + 1) % DIAL_LEN;
+      rState[1] = (rState[1] + 1) % DIAL_LEN;
+    } else if (rightAtNotch) {
+      rState[1] = (rState[1] + 1) % DIAL_LEN;
+    }
+    rState[2] = (rState[2] + 1) % DIAL_LEN;
+
+    let v = (stepIndex * 13 + 7) & 0xFF;
+    for (let i = 2; i >= 0; i--) {
+      v = (v ^ ((rState[i] * ROTOR_PRIMES[i].mult + ROTOR_PRIMES[i].add) & 0xFF));
+      v = ((v << 3) | (v >>> 5)) & 0xFF;
+    }
+    v = (v ^ 0xA5) & 0xFF;
+    for (let i = 0; i <= 2; i++) {
+      v = (v + rState[i] * 29 + ROTOR_PRIMES[i].add) & 0xFF;
+      v = ((v << 2) | (v >>> 6)) & 0xFF;
+    }
+    return v;
+  }
+
+  function transformBytes(bytes) {
+    const rState = [rotorPos[0], rotorPos[1], rotorPos[2]];
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) {
+      out[i] = bytes[i] ^ getRotorKeystreamByte(rState, i);
+    }
+    return out;
+  }
+
+  function processText() {
+    const input = document.getElementById("inputText").value;
+    const outputEl = document.getElementById("outputText");
+
+    if (!input) {
+      outputEl.value = "";
+      return;
+    }
+
+    try {
+      if (format === "base64") {
+        if (direction === "encrypt") {
+          const rawBytes = new TextEncoder().encode(input);
+          const cipherBytes = transformBytes(rawBytes);
+          outputEl.value = bytesToBase64(cipherBytes);
+        } else {
+          const cipherBytes = base64ToBytes(input.trim());
+          const plainBytes = transformBytes(cipherBytes);
+          outputEl.value = new TextDecoder("utf-8", { fatal: true }).decode(plainBytes);
+        }
+      } else {
+        outputEl.value = directUnicodeCipher(input, direction === "encrypt");
+      }
+    } catch (e) {
+      outputEl.value = "復号エラー：暗号文が正しくないか、モードが合っていない可能性があります。";
+    }
+  }
+
+  function directUnicodeCipher(str, isEncrypt) {
+    const rState = [rotorPos[0], rotorPos[1], rotorPos[2]];
+    const chars = Array.from(str);
+    const MIN_CP = 0x0021;
+    const MAX_CP = 0x9FFF;
+    const RANGE = MAX_CP - MIN_CP + 1;
+
+    return chars.map((ch, idx) => {
+      const cp = ch.codePointAt(0);
+      if (ch === "\n" || ch === "\r" || ch === " " || ch === " ") return ch;
+
+      const k1 = getRotorKeystreamByte(rState, idx);
+      const k2 = getRotorKeystreamByte(rState, idx + 100);
+      const shift = ((k1 << 8) | k2) % RANGE;
+
+      if (cp >= MIN_CP && cp <= MAX_CP) {
+        const offset = cp - MIN_CP;
+        const newOffset = isEncrypt
+          ? (offset + shift) % RANGE
+          : (offset - shift + RANGE) % RANGE;
+        return String.fromCodePoint(MIN_CP + newOffset);
+      }
+      return ch;
+    }).join("");
+  }
+
+  function bytesToBase64(bytes) {
+    let binString = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binString += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binString);
+  }
+
+  function base64ToBytes(base64) {
+    const binString = atob(base64);
+    const bytes = new Uint8Array(binString.length);
+    for (let i = 0; i < binString.length; i++) {
+      bytes[i] = binString.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  updateRotorUI();
+</script>
+
+</body>
+</html>
